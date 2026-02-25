@@ -1,20 +1,19 @@
-import signupImg from "../../../assets/signup-bg-DGRfriy9.png";
-import AlexImg from "../../../assets/alex-avatar-BLDJqiDr.png";
-import { Link, useLocation, useNavigate } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema } from "../../../Schema/register.schema";
 import { sendUserData } from "../../../Services/register.services";
 import { toast } from "react-toastify";
-import { Button } from "@heroui/react";
+import { useState } from "react";
 
 export default function Register() {
   const navigate = useNavigate();
   const location = useLocation();
+  const [islood,setIsLood] = useState(false)
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
+    formState: { errors,  },
   } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
@@ -30,11 +29,14 @@ export default function Register() {
   });
 
   async function onSubmitForm(data) {
+    setIsLood(true)
     try {
       const res = await sendUserData(data);
       toast.success(res.message);
       navigate("/auth/login");
+      setIsLood(false)
     } catch (err) {
+      setIsLood(false)
       toast.error("Enter Availd Data");
     }
   }
@@ -404,7 +406,8 @@ export default function Register() {
                     </div>
                   </div>
                   <button className="w-full rounded-xl py-3 text-base font-extrabold text-white transition disabled:opacity-60 bg-[#00298d] hover:bg-[#001f6b]">
-                    Create New Account
+                    {islood ? "Looding..." : "Create New Account"}
+                    
                   </button>
                 </form>
               </div>
